@@ -81,6 +81,14 @@ import { SpinningLogo3D } from './SpinningLogo3D'
 <SpinningLogo3D size={540} />
 ```
 
+Add `interactive` and the coin leans toward the mouse on hover, then spins on when the pointer leaves. Touch screens and `prefers-reduced-motion` keep the plain spin.
+
+```tsx
+<SpinningLogo3D size={540} interactive />
+```
+
+<p align="center"><img src="screenshots/hover-tilt.webp" width="360" alt="The coin stops spinning on hover and leans toward the cursor"></p>
+
 ## Live demo
 
 <a href="https://hasuwini77.github.io/3d-logo-skill/"><img src="images/social-card.png" alt="3D Logo live demo: Firebird coin floating over a painted sunset sky, with preset, upload and reflection controls" /></a>
@@ -121,6 +129,7 @@ The skill does the same for your project: it saves the chosen HDR into `public/h
 | `PLANE_SIZE` | 4.8 | Logo face size (3D units) |
 | `THICKNESS` | 0.45 | Coin edge thickness, also exposed as a `thickness` prop |
 | `SPIN_SPEED` | 0.35 | Rotation speed (rad/s) |
+| `HOVER_YAW` / `HOVER_TILT` | 0.35 / 0.26 | How far an `interactive` coin leans toward the cursor (rad) |
 | `BG_TOLERANCE` | 24 | How close a pixel must be to the border colour to count as background (0–255) |
 | `EMBOSS_STRENGTH` | 1.5 | Normal map depth (0 = flat, 3+ = deep) |
 

@@ -55,6 +55,8 @@ interface DragRef {
   startY: number
   pendingDx: number
   dyTotal: number
+  /** Mouse cursor over the coin, -1..1 (y up); null when it is elsewhere or hover is off. */
+  hover: { x: number; y: number } | null
 }
 
 /** While `angle` is non-null the coin is held at that yaw (no spin, tilt or drag): the video export drives it. */
@@ -222,7 +224,7 @@ function Coin({
         ? { angle: forced, velocity: 0, tilt: 0 }
         : stepSpin(
             spinRef.current,
-            { dragging: d.active, dx: d.pendingDx, dyTotal: d.dyTotal, baseSpeed: SPIN_SPEED * spinMultiplier },
+            { dragging: d.active, dx: d.pendingDx, dyTotal: d.dyTotal, baseSpeed: SPIN_SPEED * spinMultiplier, hover: d.hover },
             delta,
           )
     d.pendingDx = 0
@@ -355,13 +357,32 @@ export interface SpinningLogo3DProps {
   hasText?: boolean
   /** Set `current.angle` to freeze the coin at that yaw (video export); null hands control back. */
   spinOverride?: MutableRefObject<SpinOverride>
+  /** Mouse hover pauses the spin and leans the coin toward the cursor (issue #76). Off with prefers-reduced-motion. */
+  interactive?: boolean
+}
+
+function usePrefersReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return reduced
 }
 
 const NO_OVERRIDE: MutableRefObject<SpinOverride> = { current: { angle: null } }
 
-export function SpinningLogo3D({ logoUrl, envPreset, spinMultiplier = 1, thickness = THICKNESS, hasText = false, spinOverride = NO_OVERRIDE }: SpinningLogo3DProps) {
+export function SpinningLogo3D({ logoUrl, envPreset, spinMultiplier = 1, thickness = THICKNESS, hasText = false, spinOverride = NO_OVERRIDE, interactive = false }: SpinningLogo3DProps) {
   const clampedThickness = clampThickness(thickness)
-  const drag = useRef<DragRef>({ active: false, pointerId: -1, lastX: 0, startY: 0, pendingDx: 0, dyTotal: 0 })
+  const drag = useRef<DragRef>({ active: false, pointerId: -1, lastX: 0, startY: 0, pendingDx: 0, dyTotal: 0, hover: null })
+  const hoverOn = interactive && !usePrefersReducedMotion()
+  useEffect(() => {
+    if (!hoverOn) drag.current.hover = null
+  }, [hoverOn])
   const [grabbing, setGrabbing] = useState(false)
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -372,6 +393,11 @@ export function SpinningLogo3D({ logoUrl, envPreset, spinMultiplier = 1, thickne
   }
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current
+    // Mouse only: a touch has no hover, and its move events are drags.
+    if (hoverOn && e.pointerType === 'mouse') {
+      const r = e.currentTarget.getBoundingClientRect()
+      d.hover = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: 1 - ((e.clientY - r.top) / r.height) * 2 }
+    }
     if (!d.active || e.pointerId !== d.pointerId) return
     d.pendingDx += e.clientX - d.lastX
     d.lastX = e.clientX
@@ -391,6 +417,9 @@ export function SpinningLogo3D({ logoUrl, envPreset, spinMultiplier = 1, thickne
       onPointerMove={onPointerMove}
       onPointerUp={endDrag}
       onPointerCancel={endDrag}
+      onPointerLeave={() => {
+        drag.current.hover = null
+      }}
     >
     <Canvas
       orthographic

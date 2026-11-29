@@ -17,3 +17,6 @@ demo/*.png
 .agents/
 .superpowers/
 docs/superpowers/
+
+# dev server pid files
+.dev-server.*
