@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Turn any logo into a premium 3D spinning coin with chrome edges and environment reflections using React Three Fiber",
-    "version": "1.15.0"
+    "version": "1.16.0"
   },
   "plugins": [
     {
       "name": "3d-logo",
       "source": "./",
       "description": "Create a 3D spinning coin from any logo image. Removes white, black or any flat-colour background, traces the exact outline for a chrome rim, adds environment reflections. Works with any PNG/JPG logo.",
-      "version": "1.15.0",
+      "version": "1.16.0",
       "author": {
         "name": "hasuwini77"
       },
