@@ -186,6 +186,7 @@ export default function App() {
                     thickness={thickness}
                     hasText={hasText}
                     spinOverride={spinOverride}
+                    interactive
                   />
                 </div>
                 <PauseToggle isPaused={isPaused} onToggle={() => setIsPaused((p) => !p)} />
