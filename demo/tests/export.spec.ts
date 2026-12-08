@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-// Records one real 6 s turn through MediaRecorder on the software rasterizer,
-// so allow well beyond the default 30 s test timeout.
+// Renders and encodes one full 6 s turn (180 frames) on the software
+// rasterizer. That takes ~20 s on an idle box and more than a minute when
+// other processes compete for the CPU, so give the whole test a generous
+// budget and let the download event itself be bounded by it.
 test('Download video saves a non-empty clip and then shows the share note', async ({ page }) => {
-  test.setTimeout(120_000)
+  test.setTimeout(240_000)
   // Phone width: the harder layout for the note, and a smaller canvas keeps software rendering quick.
   await page.setViewportSize({ width: 390, height: 844 })
   await page.route('https://api.github.com/repos/**', (route) =>
@@ -13,7 +15,7 @@ test('Download video saves a non-empty clip and then shows the share note', asyn
   const button = page.getByRole('button', { name: 'Download video' })
   await expect(button).toBeVisible()
 
-  const downloadPromise = page.waitForEvent('download', { timeout: 60_000 })
+  const downloadPromise = page.waitForEvent('download', { timeout: 0 })
   await button.click()
   await expect(page.getByRole('button', { name: /Recording/ })).toBeDisabled()
   const download = await downloadPromise
