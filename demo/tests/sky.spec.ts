@@ -39,7 +39,7 @@ test.describe('breeze cinemagraph', () => {
 
     const canvas = page.locator('canvas.sky-breeze')
     await expect(canvas).toBeAttached()
-    await expect(canvas).toHaveClass(/sky-breeze-visible/, { timeout: 10_000 })
+    await expect(canvas).toHaveClass(/sky-breeze-visible/)
   })
 
   test('the breeze canvas is absent under prefers-reduced-motion: reduce', async ({ browser }) => {
@@ -47,9 +47,10 @@ test.describe('breeze cinemagraph', () => {
     const page = await context.newPage()
     await page.goto('./')
 
-    // Give the shader a moment to (not) mount, then assert it never does —
-    // the static plate stays as the only sky layer.
-    await page.waitForTimeout(1000)
+    // The breeze mounts only once the plate has loaded, so wait for that
+    // first, then assert the shader never appears — the static plate stays
+    // as the only sky layer.
+    await expect(page.locator('.sky-plate')).toHaveClass(/sky-plate-loaded/)
     await expect(page.locator('canvas.sky-breeze')).toHaveCount(0)
     await expect(page.locator('.sky-plate')).toBeVisible()
 

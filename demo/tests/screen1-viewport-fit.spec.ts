@@ -32,6 +32,21 @@ async function boxOf(locator: ReturnType<Page['locator']>): Promise<Box> {
   return box
 }
 
+// The wrapper re-lays out the instant the viewport changes, but R3F resizes
+// the <canvas> inside it a few frames later — seconds later on the software
+// rasterizer. Measuring before then reads the previous viewport's canvas size
+// (e.g. a 637px canvas still hanging out of a 518px wrapper), so wait until
+// the canvas has caught up with its wrapper.
+async function settleCanvas(page: Page) {
+  await expect
+    .poll(async () => {
+      const wrap = await boxOf(page.locator('.coin-canvas-wrap'))
+      const canvas = await boxOf(page.locator('.coin-canvas-wrap canvas'))
+      return Math.max(Math.abs(wrap.width - canvas.width), Math.abs(wrap.height - canvas.height))
+    })
+    .toBeLessThanOrEqual(1)
+}
+
 test('screen 1 fits in exactly one viewport at every required size (STRATOS 100vh rule)', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS[0])
   await page.goto('./')
@@ -40,7 +55,7 @@ test('screen 1 fits in exactly one viewport at every required size (STRATOS 100v
 
   for (const viewport of VIEWPORTS) {
     await page.setViewportSize(viewport)
-    await page.waitForTimeout(300)
+    await settleCanvas(page)
 
     const targets: Array<[string, ReturnType<typeof page.locator>]> = [
       ['canvas', page.locator('.coin-canvas-wrap canvas')],
