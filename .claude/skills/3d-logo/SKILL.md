@@ -475,17 +475,31 @@ function flipScale(yaw: number): number {
 (Import `type Mesh` and `type Side` from `three` for the refs and material helpers below.)
 
 ```tsx
-function Coin() {
+function Coin({ hover }: { hover: MutableRefObject<Hover> }) {
   const groupRef = useRef<Group>(null)
   const facesRef = useRef<Group>(null)
   const rimRef = useRef<Mesh>(null)
   const angle = useRef(0)
+  const tilt = useRef(0)
   const { colorTexture, normalMap, rimGeometry } = useLogoAssets()
   useFrame((_, delta) => {
     if (!groupRef.current) return
-    angle.current += Math.min(delta, 0.1) * SPIN_SPEED
+    const dt = Math.min(delta, 0.1)
+    const h = hover.current
+    if (h) {
+      // Hovered: no spin; settle on the nearest face (front or back, every PI)
+      // and lean toward the cursor. Leaving resumes the spin from here.
+      const lean = h.x * HOVER_YAW
+      const face = Math.round((angle.current - lean) / Math.PI) * Math.PI
+      angle.current += (face + lean - angle.current) * (1 - Math.exp(-HOVER_STIFFNESS * dt))
+    } else {
+      angle.current += dt * SPIN_SPEED
+    }
+    // rotation.x > 0 turns the face down, so a cursor above (y > 0) tilts negative.
+    tilt.current += ((h ? -h.y * HOVER_TILT : 0) - tilt.current) * (1 - Math.exp(-HOVER_STIFFNESS * dt))
     const yaw = angle.current
     groupRef.current.rotation.y = yaw // continuous for EVERY logo — never wrapped
+    groupRef.current.rotation.x = tilt.current
     const faces = facesRef.current, rim = rimRef.current
     if (HAS_TEXT && faces && rim) {
       // Faces narrow with the rim (never mirrored by it — the back face is
@@ -565,9 +579,24 @@ function FitOrthoCamera() {
   return null
 }
 
-export function SpinningLogo3D({ size = 540 }: { size?: number }) {
+/** Cursor over the coin, -1..1 on each axis (y up), or null. */
+type Hover = { x: number; y: number } | null
+
+export function SpinningLogo3D({ size = 540, interactive = false }: { size?: number; interactive?: boolean }) {
+  const hover = useRef<Hover>(null)
+  // Mouse only (a touch has no hover), and never under prefers-reduced-motion.
+  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!interactive || e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const r = e.currentTarget.getBoundingClientRect()
+    hover.current = { x: ((e.clientX - r.left) / r.width) * 2 - 1, y: 1 - ((e.clientY - r.top) / r.height) * 2 }
+  }
   return (
-    <div style={{ width: size, height: size }} className="mx-auto">
+    <div
+      style={{ width: size, height: size }}
+      className="mx-auto"
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => { hover.current = null }}
+    >
       <Canvas
         orthographic
         camera={{ position: [0, 0, 14], near: 0.1, far: 100 }}
@@ -584,7 +613,7 @@ export function SpinningLogo3D({ size = 540 }: { size?: number }) {
         {/* Self-hosted HDR (Step 3) — works offline; preset= would fetch from a CDN */}
         <Environment files="/hdri/empty_warehouse_01_1k.hdr" />
         <Suspense fallback={null}>
-          <Coin />
+          <Coin hover={hover} />
         </Suspense>
       </Canvas>
     </div>
@@ -592,7 +621,9 @@ export function SpinningLogo3D({ size = 540 }: { size?: number }) {
 }
 ```
 
-(Import `useThree` alongside `Canvas`, `useFrame` from `@react-three/fiber`, and `useLayoutEffect` from `react`.)
+(Import `useThree` alongside `Canvas`, `useFrame` from `@react-three/fiber`, and `useLayoutEffect`, `type MutableRefObject` and `type PointerEvent` from `react`.)
+
+**`interactive` (off by default):** on mouse hover the spin pauses, the coin settles on its nearest face and leans toward the cursor; when the pointer leaves it spins on from where it stopped. Touch devices and `prefers-reduced-motion` keep the plain spin. Use `<SpinningLogo3D interactive />`.
 
 **Making `THICKNESS` a prop:** the demo build (`demo/src/components/SpinningLogo3D.tsx`) exposes it as an optional `thickness?: number` prop instead of a bare constant, clamped to `[0.15, 1.2]` and threaded into both `buildRim(outlines, PLANE_SIZE, thickness)` and `computeCoinFaces(thickness)` — put it in each memo's dependency array so the rim/faces rebuild on change without remounting the Canvas.
 
@@ -640,6 +671,9 @@ Place these at the top of the file so the user can easily adjust:
 | `THICKNESS` | 0.45 | Coin edge thickness |
 | `VIEW_HALF` | 3.1 | Half the visible height in 3D units, for `FitOrthoCamera` — the face fills ~77% of the canvas |
 | `SPIN_SPEED` | 0.35 | Rotation speed (radians/sec) |
+| `HOVER_YAW` | 0.35 | `interactive` only: how far the coin turns toward the cursor (radians, ~20°) |
+| `HOVER_TILT` | 0.26 | `interactive` only: how far it tilts toward the cursor (radians, ~15°) |
+| `HOVER_STIFFNESS` | 6 | `interactive` only: how fast it eases into the lean (1/s) |
 | `BG_THRESHOLD` | 18 | Brightness cutoff for the dark-background fallback (0-255), used only when no solid border is detected |
 | `BG_TOLERANCE` | 24 | Max per-channel colour difference for a pixel to count as background, in both border detection and the flood fill (0-255) |
 | `BORDER_MATCH_RATIO` | 0.85 | Fraction of border pixels that must agree on a colour for it to count as a solid background |

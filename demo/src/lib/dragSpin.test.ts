@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_FLING, MAX_TILT, RAD_PER_PX, stepSpin, type SpinState } from './dragSpin'
+import { HOVER_TILT, HOVER_YAW, MAX_FLING, MAX_TILT, RAD_PER_PX, stepSpin, type SpinState } from './dragSpin'
 
 const rest: SpinState = { angle: 0, velocity: 0, tilt: 0 }
 const idle = { dragging: false, dx: 0, dyTotal: 0, baseSpeed: 0.35 }
@@ -43,5 +43,44 @@ describe('stepSpin', () => {
     let s: SpinState = { ...rest, tilt: MAX_TILT }
     for (let i = 0; i < 100; i++) s = stepSpin(s, idle, 0.016)
     expect(Math.abs(s.tilt)).toBeLessThan(0.001)
+  })
+
+  describe('hover (issue #76)', () => {
+    const run = (from: SpinState, hover: { x: number; y: number } | null, frames = 200) => {
+      let s = from
+      for (let i = 0; i < frames; i++) s = stepSpin(s, { ...idle, hover }, 1 / 60)
+      return s
+    }
+
+    it('stops the auto-spin and leans toward the cursor', () => {
+      const s = run(rest, { x: 1, y: 1 })
+      expect(s.angle).toBeCloseTo(HOVER_YAW, 3)
+      expect(s.tilt).toBeCloseTo(-HOVER_TILT, 3)
+    })
+
+    it('settles on the nearest face, back included', () => {
+      const s = run({ ...rest, angle: Math.PI + 0.4 }, { x: 0, y: 0 })
+      expect(s.angle).toBeCloseTo(Math.PI, 3)
+    })
+
+    it('does not jitter once settled: tiny steps, no flip to another face', () => {
+      const settled = run({ ...rest, angle: 0.2 }, { x: -0.5, y: 0.3 })
+      const next = stepSpin(settled, { ...idle, hover: { x: -0.5, y: 0.3 } }, 1 / 60)
+      expect(Math.abs(next.angle - settled.angle)).toBeLessThan(1e-4)
+      expect(next.angle).toBeCloseTo(-0.5 * HOVER_YAW, 3)
+    })
+
+    it('lets a fling play out before settling', () => {
+      const flung = stepSpin({ ...rest, velocity: 8 }, { ...idle, hover: { x: 0, y: 0 } }, 1 / 60)
+      expect(flung.angle).toBeGreaterThan(0.1)
+      const s = run(flung, { x: 0, y: 0 }, 400)
+      expect(Math.abs(s.angle / Math.PI - Math.round(s.angle / Math.PI))).toBeLessThan(0.01)
+    })
+
+    it('spins on from where it stopped when the cursor leaves', () => {
+      const hovered = run(rest, { x: 1, y: 0 })
+      const left = stepSpin(hovered, idle, 0.05)
+      expect(left.angle - hovered.angle).toBeCloseTo(0.35 * 0.05, 4)
+    })
   })
 })
