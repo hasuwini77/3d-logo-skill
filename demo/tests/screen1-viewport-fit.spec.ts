@@ -34,7 +34,7 @@ async function boxOf(locator: ReturnType<Page['locator']>): Promise<Box> {
 
 test('screen 1 fits in exactly one viewport at every required size (STRATOS 100vh rule)', async ({ page }) => {
   await page.setViewportSize(VIEWPORTS[0])
-  await page.goto('/')
+  await page.goto('./')
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(1000)
 
@@ -103,7 +103,7 @@ test('screen 1 fits in exactly one viewport at every required size (STRATOS 100v
 // of the viewport height.
 test('the coin stays hero-sized on short desktop viewports', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 })
-  await page.goto('/')
+  await page.goto('./')
   await page.waitForLoadState('networkidle')
 
   for (const viewport of [

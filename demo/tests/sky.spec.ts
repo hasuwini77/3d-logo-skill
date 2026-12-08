@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test'
 test.describe('painted sky plate', () => {
   test('the plate image loads at desktop width', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/')
+    await page.goto('./')
 
     const plate = page.locator('.sky-plate')
     await expect(plate).toBeVisible()
@@ -20,7 +20,7 @@ test.describe('painted sky plate', () => {
 
   test('the plate image loads at mobile width (portrait source)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto('/')
+    await page.goto('./')
 
     const plate = page.locator('.sky-plate')
     await expect(plate).toBeVisible()
@@ -35,7 +35,7 @@ test.describe('painted sky plate', () => {
 
 test.describe('breeze cinemagraph', () => {
   test('the breeze canvas mounts by default and fades in', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('./')
 
     const canvas = page.locator('canvas.sky-breeze')
     await expect(canvas).toBeAttached()
@@ -45,7 +45,7 @@ test.describe('breeze cinemagraph', () => {
   test('the breeze canvas is absent under prefers-reduced-motion: reduce', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
-    await page.goto('/')
+    await page.goto('./')
 
     // Give the shader a moment to (not) mount, then assert it never does —
     // the static plate stays as the only sky layer.
@@ -63,7 +63,7 @@ test.describe('breeze cinemagraph', () => {
 // textured lower half, so luminance spread must be far higher low down.
 test('the breeze canvas draws the painting upright', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.locator('canvas.sky-breeze')).toHaveClass(/sky-breeze-visible/)
   // Only the sky should be in frame: no headline, dock or coin.
   await page.addStyleTag({ content: '.screen-1-inner { visibility: hidden !important }' })
