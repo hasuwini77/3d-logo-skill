@@ -2,7 +2,11 @@ import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 30_000,
+  // WebGL is rasterised on the CPU (swiftshader), so every spec renders several
+  // times slower than on a GPU and slower still when specs share cores. These
+  // are budgets, not sleeps: each wait returns as soon as its condition holds.
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
   fullyParallel: true,
   reporter: [['list']],
   use: {
