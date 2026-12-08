@@ -9,7 +9,7 @@ test('Download video saves a non-empty clip and then shows the share note', asyn
   await page.route('https://api.github.com/repos/**', (route) =>
     route.fulfill({ json: { stargazers_count: 1234 } }),
   )
-  await page.goto('/')
+  await page.goto('./')
   const button = page.getByRole('button', { name: 'Download video' })
   await expect(button).toBeVisible()
 

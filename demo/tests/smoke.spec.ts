@@ -29,7 +29,7 @@ test.describe('3D logo skill demo', () => {
     })
     page.on('pageerror', (err) => consoleErrors.push(String(err)))
 
-    await page.goto('/')
+    await page.goto('./')
 
     // Scoped: the page now has two canvases (the coin's three.js canvas and
     // the sky's breeze shader, see tests/sky.spec.ts) — `canvas` alone is no
@@ -68,7 +68,7 @@ test.describe('3D logo skill demo', () => {
     })
     page.on('pageerror', (err) => consoleErrors.push(String(err)))
 
-    await page.goto('/')
+    await page.goto('./')
 
     const status = page.getByRole('status')
     await page.setInputFiles('#logo-upload', 'tests/fixtures/tiny-16.png')
@@ -87,7 +87,7 @@ test.describe('3D logo skill demo', () => {
       if (msg.type() === 'error') consoleErrors.push(msg.text())
     })
 
-    await page.goto('/')
+    await page.goto('./')
 
     await expect(page.getByRole('heading', { level: 1 })).toContainText('3D out')
     await expect(page.getByRole('link', { name: /Star on GitHub/ })).toBeVisible()
@@ -107,7 +107,7 @@ test.describe('3D logo skill demo', () => {
       if (msg.type() === 'error') consoleErrors.push(msg.text())
     })
 
-    await page.goto('/')
+    await page.goto('./')
 
     const pauseButton = page.getByRole('button', { name: 'Pause rotation' })
     await expect(pauseButton).toHaveAttribute('aria-pressed', 'false')
@@ -129,7 +129,7 @@ test.describe('3D logo skill demo', () => {
     })
     page.on('pageerror', (err) => consoleErrors.push(String(err)))
 
-    await page.goto('/')
+    await page.goto('./')
 
     const slider = page.getByRole('slider', { name: 'Coin thickness' })
     await expect(slider).toBeVisible()
@@ -155,7 +155,7 @@ test.describe('3D logo skill demo', () => {
   })
 
   test('screen 2 is a single numbered install flow, not a separate "how it works" section', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('./')
 
     await expect(page.getByRole('heading', { level: 2, name: 'Install' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'How it works' })).toHaveCount(0)
@@ -226,7 +226,7 @@ test.describe('3D logo skill demo', () => {
   test('reduced motion still rotates the coin, just slower', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' })
     const page = await context.newPage()
-    await page.goto('/')
+    await page.goto('./')
 
     const canvas = page.locator('.coin-canvas-wrap canvas')
     await expect(canvas).toBeVisible()
@@ -247,7 +247,7 @@ test.describe('3D logo skill demo', () => {
 
   test('captures visual verification screenshots at 3 widths', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
-    await page.goto('/')
+    await page.goto('./')
     await expect(page.locator('.coin-canvas-wrap canvas')).toBeVisible()
     // The Environment HDR loads over the network — wait for it (and the coin
     // texture pipeline) to settle before trusting a frame is fully painted.

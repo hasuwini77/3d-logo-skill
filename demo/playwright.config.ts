@@ -6,12 +6,13 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [['list']],
   use: {
-    baseURL: 'http://localhost:4317',
+    // The app is served under vite's base path, so specs navigate to './'.
+    baseURL: 'http://localhost:4317/3d-logo-skill/',
     trace: 'retain-on-failure',
   },
   webServer: {
     command: 'npm run preview',
-    port: 4317,
+    url: 'http://localhost:4317/3d-logo-skill/',
     reuseExistingServer: false,
     timeout: 60_000,
   },
