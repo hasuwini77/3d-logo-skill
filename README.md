@@ -150,7 +150,7 @@ Exported a video of your coin? Post it in [Show and tell](https://github.com/has
 2. Test locally: `claude plugin marketplace add ./` then `claude plugin install 3d-logo@3d-logo-skill`
 3. Open a PR with before/after coins
 
-Open ideas: inner rim for logos with holes, hover interactions, glow, custom shaders.
+Open ideas, each a good first issue: [inner rim for logos with holes](https://github.com/hasuwini77/3d-logo-skill/issues/75), [rim glow / bloom](https://github.com/hasuwini77/3d-logo-skill/issues/77), [custom shader finishes](https://github.com/hasuwini77/3d-logo-skill/issues/78).
 
 ## License
 
